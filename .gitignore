@@ -1,0 +1,13 @@
+node_modules/
+.env
+*.sqlite
+*.sqlite-journal
+*.db
+
+# Local runtime / debugging artifacts
+*.log
+.server.pid
+cookies.txt
+op.txt
+view.txt
+body-*.json

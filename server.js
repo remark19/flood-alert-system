@@ -64,6 +64,26 @@ app.use((req, res, next) => {
 // Attach the logged-in user (if any) to every request.
 app.use(attachUser);
 
+// --- Force a password change before privileged actions ----------------------
+const PASSWORD_CHANGE_ALLOWLIST = new Set([
+    '/api/auth/me',
+    '/api/auth/logout',
+    '/api/auth/change-password'
+]);
+
+app.use((req, res, next) => {
+    if (!req.user || !req.user.must_change_password) return next();
+    if (PASSWORD_CHANGE_ALLOWLIST.has(req.path)) return next();
+    // Public, non-privileged endpoints remain usable while the flag is set.
+    if (req.path === '/api/water-level' || req.path === '/api/register' || req.path === '/api/subscriber-count') {
+        return next();
+    }
+    return res.status(403).json({
+        success: false,
+        message: 'Password change required before continuing.'
+    });
+});
+
 // --- Authentication & account management ------------------------------------
 app.use('/api/auth', authRouter);
 app.use('/api', adminRouter);
@@ -104,6 +124,14 @@ app.post('/api/register', (req, res) => {
             return res.json({ success: false, message: 'This account is already pre-registered!' });
         }
         res.json({ success: true, message: 'Successfully pre-registered for SMS & Email alerts!' });
+    });
+});
+
+// --- Public resident count (no PII) ----------------------------------------
+app.get('/api/subscriber-count', (req, res) => {
+    db.get(`SELECT COUNT(*) AS count FROM subscribers`, [], (err, row) => {
+        if (err) return res.status(500).json({ success: false, message: err.message });
+        res.json({ success: true, count: row ? row.count : 0 });
     });
 });
 

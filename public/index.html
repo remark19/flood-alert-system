@@ -80,12 +80,25 @@
                     <button onclick="switchTab('evacuation')" id="nav-evacuation"
                         class="nav-btn px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">Evacuation</button>
                     <button onclick="switchTab('broadcast')" id="nav-broadcast"
-                        class="nav-btn px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">Broadcast</button>
+                        class="nav-btn hidden px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">Broadcast</button>
                     <button onclick="requestDatabaseAccess()" id="nav-database"
-                        class="nav-btn px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">Database 📂</button>
+                        class="nav-btn hidden px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">Database 📂</button>
                     <button onclick="switchTab('history')" id="nav-history"
-                        class="nav-btn px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">History 📊</button>
+                        class="nav-btn hidden px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">History 📊</button>
                 </nav>
+
+                <!-- Auth controls (desktop / tablet) -->
+                <div class="hidden sm:flex items-center space-x-2">
+                    <div id="authUserBadge" class="hidden flex-col items-end leading-tight mr-1">
+                        <span id="authUserName" class="text-xs font-bold text-white"></span>
+                        <span id="authUserRole" class="text-[10px] uppercase tracking-wider text-blue-400 font-semibold"></span>
+                    </div>
+                    <button id="authLoginBtn" onclick="openLoginModal()"
+                        class="px-3.5 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider bg-slate-800 border border-cardborder text-slate-200 hover:bg-blue-600 hover:text-white transition">Staff
+                        Login</button>
+                    <button id="authLogoutBtn" onclick="logout()"
+                        class="hidden px-3.5 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wider bg-slate-800 border border-cardborder text-slate-300 hover:bg-red-600 hover:text-white transition">Logout</button>
+                </div>
 
                 <!-- Mobile Menu Button -->
                 <div class="flex lg:hidden">
@@ -111,15 +124,18 @@
             <button onclick="switchTab('evacuation'); toggleMobileMenu();"
                 class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Evacuation
                 Centers</button>
-            <button onclick="switchTab('broadcast'); toggleMobileMenu();"
-                class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Emergency
+            <button id="mnav-broadcast" onclick="switchTab('broadcast'); toggleMobileMenu();"
+                class="hidden w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Emergency
                 Broadcast</button>
-            <button onclick="requestDatabaseAccess(); toggleMobileMenu();"
-                class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Database
+            <button id="mnav-database" onclick="requestDatabaseAccess(); toggleMobileMenu();"
+                class="hidden w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Database
                 Records 📂</button>
-            <button onclick="switchTab('history'); toggleMobileMenu();"
-                class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Alert
+            <button id="mnav-history" onclick="switchTab('history'); toggleMobileMenu();"
+                class="hidden w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Alert
                 History 📊</button>
+            <button id="mnav-auth" onclick="openLoginModal(); toggleMobileMenu();"
+                class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-blue-400 hover:bg-slate-800 transition">Staff
+                Login 🔐</button>
         </div>
     </header>
 
@@ -189,25 +205,13 @@
                 <div
                     class="w-16 h-16 mx-auto rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-3xl mb-4 shadow-inner">
                     🔒</div>
-                <h2 class="text-2xl font-extrabold text-white tracking-tight">Database Authorization</h2>
-                <p class="text-slate-400 text-sm mt-1 mb-6">Enter passcode ("Cute si remark") to view secure resident
-                    database records.</p>
-                <form id="dbLoginForm" class="space-y-4 text-left">
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Admin
-                            Passcode</label>
-                        <input type="password" id="dbPassword" required
-                            class="w-full bg-slate-900 border border-cardborder rounded-2xl px-4 py-3.5 text-white focus:outline-none focus:border-blue-500 text-sm"
-                            placeholder="Enter secure passcode">
-                    </div>
-                    <button type="submit"
-                        class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-blue-600/30 transition duration-300 text-sm uppercase tracking-wider">
-                        Unlock Database 🔓
-                    </button>
-                </form>
-                <div id="dbLoginError"
-                    class="mt-4 text-xs font-semibold text-red-400 hidden p-3 rounded-xl bg-red-500/10 border border-red-500/20">
-                </div>
+                <h2 class="text-2xl font-extrabold text-white tracking-tight">Staff Sign-In Required</h2>
+                <p class="text-slate-400 text-sm mt-1 mb-6">The resident database is restricted to authorized DRRMO
+                    staff (operator or superadmin).</p>
+                <button onclick="openLoginModal('database')"
+                    class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-blue-600/30 transition duration-300 text-sm uppercase tracking-wider">
+                    Sign In to Continue 🔓
+                </button>
             </div>
 
             <!-- THE ACTUAL DATABASE RECORDS TABLE (Hidden until password matches) -->
@@ -327,25 +331,13 @@
                 <div
                     class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-3xl mb-4 shadow-inner">
                     🔒</div>
-                <h2 class="text-2xl font-extrabold text-white tracking-tight">Admin Authorization</h2>
-                <p class="text-slate-400 text-sm mt-1 mb-6">Enter passcode ("Cute si remark") to unlock the secure
-                    broadcast dispatch panel.</p>
-                <form id="adminLoginForm" class="space-y-4 text-left">
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Admin
-                            Passcode</label>
-                        <input type="password" id="adminPassword" required
-                            class="w-full bg-slate-900 border border-cardborder rounded-2xl px-4 py-3.5 text-white focus:outline-none focus:border-red-500 text-sm"
-                            placeholder="Enter secure passcode">
-                    </div>
-                    <button type="submit"
-                        class="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-red-600/30 transition duration-300 text-sm uppercase tracking-wider">
-                        Access Panel 🔓
-                    </button>
-                </form>
-                <div id="loginErrorMsg"
-                    class="mt-4 text-xs font-semibold text-red-400 hidden p-3 rounded-xl bg-red-500/10 border border-red-500/20">
-                </div>
+                <h2 class="text-2xl font-extrabold text-white tracking-tight">Staff Sign-In Required</h2>
+                <p class="text-slate-400 text-sm mt-1 mb-6">Emergency broadcasts are restricted to operators and
+                    superadmins.</p>
+                <button onclick="openLoginModal('broadcast')"
+                    class="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-red-600/30 transition duration-300 text-sm uppercase tracking-wider">
+                    Sign In to Access Panel 🔓
+                </button>
             </div>
 
             <!-- BROADCAST PANEL -->
@@ -438,9 +430,336 @@
         <p>&copy; 2026 Community Disaster Risk Reduction and Management Office (DRRMO). All rights reserved.</p>
     </footer>
 
+    <!-- STAFF LOGIN MODAL -->
+    <div id="loginModal"
+        class="hidden fixed inset-0 z-[100] items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-cardbg border border-cardborder rounded-3xl p-8 shadow-2xl animate-fade-in">
+            <div class="flex items-start justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-white tracking-tight">Staff Sign-In</h2>
+                    <p class="text-slate-400 text-sm mt-1">Authorized DRRMO personnel only.</p>
+                </div>
+                <button onclick="closeLoginModal()" aria-label="Close"
+                    class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <form id="loginForm" class="space-y-4 text-left">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Username</label>
+                    <input type="text" id="loginUsername" autocomplete="username" required
+                        class="w-full bg-slate-900 border border-cardborder rounded-2xl px-4 py-3.5 text-white focus:outline-none focus:border-blue-500 text-sm"
+                        placeholder="e.g. admin">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Password</label>
+                    <input type="password" id="loginPassword" autocomplete="current-password" required
+                        class="w-full bg-slate-900 border border-cardborder rounded-2xl px-4 py-3.5 text-white focus:outline-none focus:border-blue-500 text-sm"
+                        placeholder="Enter your password">
+                </div>
+                <div id="loginError"
+                    class="hidden text-xs font-semibold text-red-400 p-3 rounded-xl bg-red-500/10 border border-red-500/20">
+                </div>
+                <button type="submit" id="loginSubmitBtn"
+                    class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-blue-600/30 transition duration-300 text-sm uppercase tracking-wider">
+                    Sign In 🔓
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CHANGE PASSWORD MODAL -->
+    <div id="changePasswordModal"
+        class="hidden fixed inset-0 z-[110] items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-cardbg border border-cardborder rounded-3xl p-8 shadow-2xl animate-fade-in">
+            <div class="flex items-start justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-white tracking-tight">Change Password</h2>
+                    <p class="text-slate-400 text-sm mt-1">Choose a new password with at least 8 characters.</p>
+                </div>
+                <button id="changePasswordClose" onclick="closeChangePasswordModal()" aria-label="Close"
+                    class="hidden text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <div id="changePasswordNotice"
+                class="hidden mb-4 text-xs font-semibold text-amber-300 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                For security, you must set a new password before you can continue.
+            </div>
+            <form id="changePasswordForm" class="space-y-4 text-left">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Current
+                        Password</label>
+                    <input type="password" id="currentPassword" autocomplete="current-password" required
+                        class="w-full bg-slate-900 border border-cardborder rounded-2xl px-4 py-3.5 text-white focus:outline-none focus:border-blue-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">New
+                        Password</label>
+                    <input type="password" id="newPassword" autocomplete="new-password" minlength="8" required
+                        class="w-full bg-slate-900 border border-cardborder rounded-2xl px-4 py-3.5 text-white focus:outline-none focus:border-blue-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Confirm New
+                        Password</label>
+                    <input type="password" id="confirmPassword" autocomplete="new-password" minlength="8" required
+                        class="w-full bg-slate-900 border border-cardborder rounded-2xl px-4 py-3.5 text-white focus:outline-none focus:border-blue-500 text-sm">
+                </div>
+                <div id="changePasswordError"
+                    class="hidden text-xs font-semibold text-red-400 p-3 rounded-xl bg-red-500/10 border border-red-500/20">
+                </div>
+                <button type="submit" id="changePasswordBtn"
+                    class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-emerald-600/30 transition duration-300 text-sm uppercase tracking-wider">
+                    Update Password
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- JAVASCRIPT -->
     <script>
+        // ============ AUTH STATE & HELPERS ============
+        let currentUser = null;
+        let pendingTab = null;
+
+        const ROLE_RANK = { viewer: 1, operator: 2, superadmin: 3 };
+        const TAB_MIN_ROLE = { broadcast: 'operator', database: 'operator', history: 'viewer' };
+
+        function hasRole(minRole) {
+            return !!currentUser && (ROLE_RANK[currentUser.role] || 0) >= (ROLE_RANK[minRole] || 99);
+        }
+
+        function canAccessTab(tabId) {
+            const min = TAB_MIN_ROLE[tabId];
+            return !min || hasRole(min);
+        }
+
+        function setNavVisible(id, visible) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden', !visible);
+        }
+
+        async function refreshAuth() {
+            try {
+                const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+                const data = await res.json();
+                currentUser = (data && data.authenticated) ? data.user : null;
+            } catch (err) {
+                currentUser = null;
+            }
+            applyAuthUI();
+            return currentUser;
+        }
+
+        function applyAuthUI() {
+            const badge = document.getElementById('authUserBadge');
+            const nameEl = document.getElementById('authUserName');
+            const roleEl = document.getElementById('authUserRole');
+            const loginBtn = document.getElementById('authLoginBtn');
+            const logoutBtn = document.getElementById('authLogoutBtn');
+            const mobileAuth = document.getElementById('mnav-auth');
+
+            if (currentUser) {
+                if (badge) { badge.classList.remove('hidden'); badge.classList.add('flex'); }
+                if (nameEl) nameEl.textContent = currentUser.display_name || currentUser.username;
+                if (roleEl) roleEl.textContent = currentUser.role;
+                if (loginBtn) loginBtn.classList.add('hidden');
+                if (logoutBtn) logoutBtn.classList.remove('hidden');
+                if (mobileAuth) {
+                    mobileAuth.textContent = 'Sign Out (' + (currentUser.display_name || currentUser.username) + ')';
+                    mobileAuth.onclick = function () { toggleMobileMenu(); logout(); };
+                }
+            } else {
+                if (badge) { badge.classList.add('hidden'); badge.classList.remove('flex'); }
+                if (loginBtn) loginBtn.classList.remove('hidden');
+                if (logoutBtn) logoutBtn.classList.add('hidden');
+                if (mobileAuth) {
+                    mobileAuth.textContent = 'Staff Login 🔐';
+                    mobileAuth.onclick = function () { toggleMobileMenu(); openLoginModal(); };
+                }
+            }
+
+            // Role-based navigation.
+            setNavVisible('nav-broadcast', hasRole('operator'));
+            setNavVisible('nav-database', hasRole('operator'));
+            setNavVisible('nav-history', hasRole('viewer'));
+            setNavVisible('mnav-broadcast', hasRole('operator'));
+            setNavVisible('mnav-database', hasRole('operator'));
+            setNavVisible('mnav-history', hasRole('viewer'));
+
+            // Database view: sign-in prompt vs. records.
+            const canDb = hasRole('operator');
+            const dbLoginBox = document.getElementById('dbLoginBox');
+            const dbRecordsBox = document.getElementById('dbRecordsBox');
+            if (dbLoginBox) dbLoginBox.classList.toggle('hidden', canDb);
+            if (dbRecordsBox) dbRecordsBox.classList.toggle('hidden', !canDb);
+
+            // Broadcast view: sign-in prompt vs. panel.
+            const adminLoginBox = document.getElementById('adminLoginBox');
+            const adminPanelBox = document.getElementById('adminPanelBox');
+            if (adminLoginBox) adminLoginBox.classList.toggle('hidden', canDb);
+            if (adminPanelBox) adminPanelBox.classList.toggle('hidden', !canDb);
+
+            // If the visible tab is no longer allowed, bounce to a public tab.
+            const activeView = document.querySelector('.view-section:not(.hidden)');
+            if (activeView) {
+                const tabId = activeView.id.replace('view-', '');
+                if (!canAccessTab(tabId)) switchTab('register');
+            }
+
+            // Force a password change when the server asks for one.
+            if (currentUser && currentUser.must_change_password) {
+                openChangePasswordModal(true);
+            }
+        }
+
+        function openLoginModal(tabId) {
+            if (tabId) pendingTab = tabId;
+            const err = document.getElementById('loginError');
+            if (err) err.classList.add('hidden');
+            const modal = document.getElementById('loginModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            const input = document.getElementById('loginUsername');
+            if (input) setTimeout(function () { input.focus(); }, 50);
+        }
+
+        function closeLoginModal() {
+            const modal = document.getElementById('loginModal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        }
+
+        async function submitLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const errEl = document.getElementById('loginError');
+            const btn = document.getElementById('loginSubmitBtn');
+
+            errEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.textContent = 'Signing in…';
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username, password: password })
+                });
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    errEl.textContent = (data && data.message) || 'Sign-in failed.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                currentUser = data.user;
+                document.getElementById('loginForm').reset();
+                closeLoginModal();
+                applyAuthUI();
+
+                if (currentUser.must_change_password) {
+                    openChangePasswordModal(true);
+                } else if (pendingTab) {
+                    const target = pendingTab;
+                    pendingTab = null;
+                    switchTab(target);
+                }
+            } catch (err) {
+                errEl.textContent = 'Cannot reach the server. Is it running?';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sign In 🔓';
+            }
+        }
+
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+            } catch (err) { /* ignore network errors */ }
+            currentUser = null;
+            pendingTab = null;
+            closeChangePasswordModal();
+            applyAuthUI();
+            switchTab('register');
+        }
+
+        function openChangePasswordModal(forced) {
+            const modal = document.getElementById('changePasswordModal');
+            const notice = document.getElementById('changePasswordNotice');
+            const closeBtn = document.getElementById('changePasswordClose');
+            const err = document.getElementById('changePasswordError');
+            if (notice) notice.classList.toggle('hidden', !forced);
+            if (closeBtn) closeBtn.classList.toggle('hidden', !!forced);
+            if (err) err.classList.add('hidden');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+            const input = document.getElementById('currentPassword');
+            if (input) setTimeout(function () { input.focus(); }, 50);
+        }
+
+        function closeChangePasswordModal() {
+            const modal = document.getElementById('changePasswordModal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        }
+
+        async function submitChangePassword(e) {
+            e.preventDefault();
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errEl = document.getElementById('changePasswordError');
+            const btn = document.getElementById('changePasswordBtn');
+
+            errEl.classList.add('hidden');
+            if (newPassword !== confirmPassword) {
+                errEl.textContent = 'New passwords do not match.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Updating…';
+            try {
+                const res = await fetch('/api/auth/change-password', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ currentPassword: currentPassword, newPassword: newPassword })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    errEl.textContent = (data && data.message) || 'Could not update password.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                document.getElementById('changePasswordForm').reset();
+                closeChangePasswordModal();
+                await refreshAuth();
+                if (pendingTab) {
+                    const target = pendingTab;
+                    pendingTab = null;
+                    switchTab(target);
+                }
+            } catch (err) {
+                errEl.textContent = 'Cannot reach the server.';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Update Password';
+            }
+        }
+
         function switchTab(tabId) {
+            if (!canAccessTab(tabId)) {
+                if (currentUser) {
+                    alert('Your account role does not have access to this section.');
+                } else {
+                    openLoginModal(tabId);
+                }
+                return;
+            }
+
             document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
             const target = document.getElementById('view-' + tabId);
             if (target) {
@@ -450,18 +769,25 @@
                 target.classList.add('animate-fade-in');
             }
 
+            // Update the active-tab highlight without clobbering role-based `hidden`.
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.className = 'nav-btn px-4 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800';
+                btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-600/30');
+                btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
             });
             const activeBtn = document.getElementById('nav-' + tabId);
             if (activeBtn) {
-                activeBtn.className = 'nav-btn px-4 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all duration-200 bg-blue-600 text-white shadow-md shadow-blue-600/30';
+                activeBtn.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-slate-800');
+                activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-md', 'shadow-blue-600/30');
             }
+
             if (tabId === 'water') {
                 renderGauges();
             }
             if (tabId === 'history') {
                 renderAlertHistory();
+            }
+            if (tabId === 'database' && hasRole('operator')) {
+                renderDatabaseTable();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -472,24 +798,25 @@
         }
 
         async function getSubscribers() {
-            try {
-                const res = await fetch('/api/subscribers');
-                const data = await res.json();
-                if (data && data.subscribers) {
-                    return data.subscribers;
-                }
-            } catch (err) {
-                console.log('Failed to fetch from server database, using local fallback...');
+            const res = await fetch('/api/subscribers', { credentials: 'same-origin' });
+            if (!res.ok) {
+                throw new Error('Unable to load subscribers (HTTP ' + res.status + ').');
             }
-            const data = localStorage.getItem('flood_subscribers');
-            return data ? JSON.parse(data) : [];
+            const data = await res.json();
+            return data.subscribers || [];
         }
 
         async function updateRegCount() {
-            const subs = await getSubscribers();
-            const count = subs.length;
             const el = document.getElementById('regCount');
-            if (el) el.textContent = count + ' account' + (count === 1 ? '' : 's') + ' saved in database';
+            if (!el) return;
+            try {
+                const res = await fetch('/api/subscriber-count', { credentials: 'same-origin' });
+                const data = await res.json();
+                const count = (data && typeof data.count === 'number') ? data.count : 0;
+                el.textContent = count + ' account' + (count === 1 ? '' : 's') + ' saved in database';
+            } catch (err) {
+                el.textContent = 'Resident count unavailable';
+            }
         }
 
         async function handleRegistration(e) {
@@ -501,6 +828,7 @@
             try {
                 const res = await fetch('/api/register', {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email, barangay, mobile })
                 });
@@ -516,7 +844,7 @@
                     return;
                 }
             } catch (err) {
-                console.log('Server offline, using LocalStorage fallback...');
+                showResponse('⚠️ Cannot reach the server. Please try again shortly.', 'error');
             }
         }
 
@@ -530,39 +858,26 @@
         }
 
         function requestDatabaseAccess() {
+            // switchTab enforces the operator+ requirement and opens the login modal if needed.
             switchTab('database');
-            document.getElementById('dbLoginBox').classList.remove('hidden');
-            document.getElementById('dbRecordsBox').classList.add('hidden');
         }
 
-        const ADMIN_SECRET_CODE = "Cute si remark";
-
-        document.getElementById('dbLoginForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const inputPass = document.getElementById('dbPassword').value;
-            const errorDiv = document.getElementById('dbLoginError');
-
-            if (inputPass === ADMIN_SECRET_CODE) {
-                document.getElementById('dbLoginBox').classList.add('hidden');
-                document.getElementById('dbRecordsBox').classList.remove('hidden');
-                document.getElementById('dbLoginForm').reset();
-                errorDiv.classList.add('hidden');
-                renderDatabaseTable();
-            } else {
-                errorDiv.classList.remove('hidden');
-                errorDiv.textContent = 'Incorrect passcode! Access denied.';
-            }
-        });
-
         function lockDatabase() {
-            document.getElementById('dbRecordsBox').classList.add('hidden');
-            document.getElementById('dbLoginBox').classList.remove('hidden');
+            // Locking the records is equivalent to signing out.
+            logout();
         }
 
         async function renderDatabaseTable() {
-            const subscribers = await getSubscribers();
             const tbody = document.getElementById('dbTableBody');
             if (!tbody) return;
+
+            let subscribers = [];
+            try {
+                subscribers = await getSubscribers();
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-red-400 italic">Sign in with an operator or superadmin account to view the resident database.</td></tr>`;
+                return;
+            }
 
             if (subscribers.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-500 italic">No registered accounts found in database.</td></tr>`;
@@ -577,10 +892,11 @@
                             ${sub.last_sent_at ? formatTimestamp(sub.last_sent_at) : 'Not yet sent'}
                         </td>
                         <td class="p-3.5 text-right">
+                            ${hasRole('superadmin') ? `
                             <button onclick="deleteSubscriber('${sub.email}')"
                                 class="text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 px-3 py-1.5 rounded-lg transition">
                                 Remove 🗑️
-                            </button>
+                            </button>` : '<span class="text-xs text-slate-500 italic">—</span>'}
                         </td>
                     </tr>
                 `).join('');
@@ -609,7 +925,11 @@
             if (!tbody) return;
 
             try {
-                const res = await fetch('/api/alert-logs');
+                const res = await fetch('/api/alert-logs', { credentials: 'same-origin' });
+                if (res.status === 401 || res.status === 403) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-500 italic">Sign in to view broadcast history.</td></tr>`;
+                    return;
+                }
                 const data = await res.json();
                 const logs = data.logs || [];
 
@@ -648,7 +968,11 @@
             if (!tbody) return;
 
             try {
-                const res = await fetch('/api/alert-history');
+                const res = await fetch('/api/alert-history', { credentials: 'same-origin' });
+                if (res.status === 401 || res.status === 403) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500 italic">Sign in to view alert history.</td></tr>`;
+                    return;
+                }
                 const data = await res.json();
                 const alerts = data.alerts || [];
 
@@ -702,8 +1026,13 @@
 
             try {
                 const res = await fetch(`/api/subscribers/${encodeURIComponent(email)}`, {
-                    method: 'DELETE'
+                    method: 'DELETE',
+                    credentials: 'same-origin'
                 });
+                if (res.status === 401 || res.status === 403) {
+                    alert('Only a superadmin can remove subscribers. Please sign in with the right account.');
+                    return;
+                }
                 const data = await res.json();
 
                 if (data.success) {
@@ -808,25 +1137,8 @@
             `).join('');
         }
 
-        document.getElementById('adminLoginForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const inputPass = document.getElementById('adminPassword').value;
-            const errorDiv = document.getElementById('loginErrorMsg');
-
-            if (inputPass === ADMIN_SECRET_CODE) {
-                document.getElementById('adminLoginBox').classList.add('hidden');
-                document.getElementById('adminPanelBox').classList.remove('hidden');
-                document.getElementById('adminLoginForm').reset();
-                errorDiv.classList.add('hidden');
-            } else {
-                errorDiv.classList.remove('hidden');
-                errorDiv.textContent = 'Incorrect passcode! Access denied.';
-            }
-        });
-
         function adminLogout() {
-            document.getElementById('adminPanelBox').classList.add('hidden');
-            document.getElementById('adminLoginBox').classList.remove('hidden');
+            logout();
         }
 
         async function triggerbroadcast() {
@@ -846,10 +1158,17 @@
             try {
                 const res = await fetch('/api/broadcast', {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ severity, message })
                 });
                 const data = await res.json();
+                if (res.status === 401 || res.status === 403) {
+                    statusDiv.className = 'text-xs font-mono text-center text-red-400 p-4 rounded-2xl bg-slate-900 border border-cardborder';
+                    statusDiv.innerHTML = '[DENIED] ' + ((data && data.message) || 'Please sign in with an operator account.');
+                    refreshAuth();
+                    return;
+                }
                 statusDiv.className = data.success ? 'text-xs font-mono text-center text-green-400 p-4 rounded-2xl bg-slate-900 border border-cardborder' : 'text-xs font-mono text-center text-red-400 p-4 rounded-2xl bg-slate-900 border border-cardborder';
                 statusDiv.innerHTML = `[COMPLETE] ${data.message}`;
             } catch (err) {
@@ -858,11 +1177,14 @@
             }
         }
 
-        window.onload = function () {
+        document.getElementById('loginForm').addEventListener('submit', submitLogin);
+        document.getElementById('changePasswordForm').addEventListener('submit', submitChangePassword);
+
+        window.onload = async function () {
+            await refreshAuth();
             updateRegCount();
             renderGauges();
             renderShelters();
-            renderAlertHistory();
         };
     </script>
 </body>

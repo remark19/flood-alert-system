@@ -392,6 +392,10 @@
                         class="nav-btn hidden whitespace-nowrap px-2.5 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">Broadcast</button>
                     <button onclick="requestDatabaseAccess()" id="nav-database"
                         class="nav-btn hidden whitespace-nowrap px-2.5 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">Database 📂</button>
+                    <button onclick="switchTab('users')" id="nav-users"
+                        class="nav-btn hidden whitespace-nowrap px-2.5 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">Staff 👥</button>
+                    <button onclick="switchTab('audit')" id="nav-audit"
+                        class="nav-btn hidden whitespace-nowrap px-2.5 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">Audit 📜</button>
                     <button onclick="switchTab('history')" id="nav-history"
                         class="nav-btn hidden whitespace-nowrap px-2.5 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-wider transition-all duration-200 text-slate-400 hover:text-white hover:bg-slate-800">History 📊</button>
                 </nav>
@@ -439,6 +443,12 @@
             <button id="mnav-database" onclick="requestDatabaseAccess(); toggleMobileMenu();"
                 class="hidden w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Database
                 Records 📂</button>
+            <button id="mnav-users" onclick="switchTab('users'); toggleMobileMenu();"
+                class="hidden w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Staff
+                Accounts 👥</button>
+            <button id="mnav-audit" onclick="switchTab('audit'); toggleMobileMenu();"
+                class="hidden w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Audit
+                Trail 📜</button>
             <button id="mnav-history" onclick="switchTab('history'); toggleMobileMenu();"
                 class="hidden w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">Alert
                 History 📊</button>
@@ -730,6 +740,95 @@
                     </table>
                 </div>
             </div>
+        <!-- VIEW 7: STAFF ACCOUNTS (superadmin) -->
+        <section id="view-users" class="view-section hidden space-y-6 animate-fade-in">
+            <div class="max-w-6xl mx-auto bg-cardbg border border-cardborder rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div
+                    class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-cardborder pb-5 gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-xl text-indigo-400">
+                            👥</div>
+                        <div>
+                            <h2 class="text-xl font-extrabold text-white">Staff Accounts</h2>
+                            <p class="text-xs text-slate-400">Create, edit, deactivate, and reset passwords for DRRMO
+                                staff.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="renderUsers()"
+                            class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl transition border border-cardborder">Refresh
+                            🔄</button>
+                        <button onclick="openUserModal()"
+                            class="text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white px-4 py-2 rounded-xl shadow-lg shadow-blue-600/30 transition">Add
+                            Staff +</button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead
+                            class="bg-slate-900/80 text-xs uppercase text-slate-400 tracking-wider border-b border-cardborder">
+                            <tr>
+                                <th class="p-3.5">User</th>
+                                <th class="p-3.5">Role</th>
+                                <th class="p-3.5">Status</th>
+                                <th class="p-3.5">Last Login</th>
+                                <th class="p-3.5 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody" class="divide-y divide-cardborder">
+                            <tr>
+                                <td colspan="5" class="p-6 text-center text-slate-500 italic">Loading staff accounts…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-[11px] text-slate-500">New and reset accounts must change their password on next
+                    login. Deactivating an account signs it out immediately.</p>
+            </div>
+        </section>
+
+        <!-- VIEW 8: AUDIT TRAIL (superadmin) -->
+        <section id="view-audit" class="view-section hidden space-y-6 animate-fade-in">
+            <div class="max-w-6xl mx-auto bg-cardbg border border-cardborder rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div
+                    class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-cardborder pb-5 gap-4">
+                    <div class="flex items-center space-x-3">
+                        <div
+                            class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-xl text-amber-400">
+                            📜</div>
+                        <div>
+                            <h2 class="text-xl font-extrabold text-white">Audit Trail</h2>
+                            <p class="text-xs text-slate-400">Every sign-in, broadcast, and account change — newest
+                                first.</p>
+                        </div>
+                    </div>
+                    <button onclick="renderAuditLog()"
+                        class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl transition border border-cardborder">Refresh
+                        🔄</button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm text-slate-300">
+                        <thead
+                            class="bg-slate-900/80 text-xs uppercase text-slate-400 tracking-wider border-b border-cardborder">
+                            <tr>
+                                <th class="p-3.5">Time</th>
+                                <th class="p-3.5">User</th>
+                                <th class="p-3.5">Action</th>
+                                <th class="p-3.5">Details</th>
+                                <th class="p-3.5">IP</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditTableBody" class="divide-y divide-cardborder">
+                            <tr>
+                                <td colspan="5" class="p-6 text-center text-slate-500 italic">Loading audit trail…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </section>
 
     </main>
@@ -738,6 +837,73 @@
     <footer class="bg-cardbg border-t border-cardborder py-8 text-center text-xs text-slate-500">
         <p>&copy; 2026 Community Disaster Risk Reduction and Management Office (DRRMO). All rights reserved.</p>
     </footer>
+
+    <!-- ADD / EDIT STAFF MODAL -->
+    <div id="userModal"
+        class="hidden fixed inset-0 z-[105] items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="w-full max-w-lg bg-cardbg border border-cardborder rounded-3xl p-8 shadow-2xl animate-fade-in">
+            <div class="flex items-start justify-between mb-6">
+                <div>
+                    <h2 id="userModalTitle" class="text-2xl font-extrabold text-white tracking-tight">Add Staff
+                        Account</h2>
+                    <p class="text-slate-400 text-sm mt-1">Manage who can access the DRRMO console.</p>
+                </div>
+                <button onclick="closeUserModal()" aria-label="Close"
+                    class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+            </div>
+            <form id="userForm" class="space-y-4 text-left">
+                <input type="hidden" id="userId">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Username</label>
+                    <input type="text" id="userUsername" autocomplete="off" required
+                        pattern="[a-zA-Z0-9._\-]{3,32}"
+                        class="w-full bg-slate-900 border border-cardborder rounded-2xl px-4 py-3.5 text-white focus:outline-none focus:border-blue-500 text-sm disabled:opacity-50"
+                        placeholder="e.g. jdelacruz">
+                    <p class="text-[11px] text-slate-500 mt-1">3–32 characters: letters, numbers, dot, dash, underscore.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Display
+                        Name</label>
+                    <input type="text" id="userDisplayName" autocomplete="off"
+                        class="w-full bg-slate-900 border border-cardborder rounded-2xl px-4 py-3.5 text-white focus:outline-none focus:border-blue-500 text-sm"
+                        placeholder="e.g. Juan Dela Cruz">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Role</label>
+                        <select id="userRole"
+                            class="w-full bg-slate-900 border border-cardborder rounded-2xl px-4 py-3.5 text-white focus:outline-none focus:border-blue-500 text-sm disabled:opacity-50">
+                            <option value="viewer">Viewer</option>
+                            <option value="operator">Operator</option>
+                            <option value="superadmin">Superadmin</option>
+                        </select>
+                    </div>
+                    <div id="userActiveRow" class="hidden">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Status</label>
+                        <label
+                            class="flex items-center space-x-2 px-4 py-3.5 bg-slate-900 border border-cardborder rounded-2xl text-sm text-slate-300">
+                            <input type="checkbox" id="userActive" class="rounded border-cardborder">
+                            <span>Account active</span>
+                        </label>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Password</label>
+                    <input type="password" id="userPassword" autocomplete="new-password"
+                        class="w-full bg-slate-900 border border-cardborder rounded-2xl px-4 py-3.5 text-white focus:outline-none focus:border-blue-500 text-sm"
+                        placeholder="At least 8 characters">
+                    <p id="userPasswordHint" class="text-[11px] text-slate-500 mt-1">Required for new accounts.</p>
+                </div>
+                <div id="userModalError"
+                    class="hidden text-xs font-semibold text-red-400 p-3 rounded-xl bg-red-500/10 border border-red-500/20">
+                </div>
+                <button type="submit" id="userModalSubmit"
+                    class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-blue-600/30 transition duration-300 text-sm uppercase tracking-wider">
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </div>
 
     <!-- STAFF LOGIN MODAL -->
     <div id="loginModal"
@@ -828,7 +994,7 @@
         let pendingTab = null;
 
         const ROLE_RANK = { viewer: 1, operator: 2, superadmin: 3 };
-        const TAB_MIN_ROLE = { broadcast: 'operator', database: 'operator', history: 'viewer' };
+        const TAB_MIN_ROLE = { broadcast: 'operator', database: 'operator', history: 'viewer', users: 'superadmin', audit: 'superadmin' };
 
         function hasRole(minRole) {
             return !!currentUser && (ROLE_RANK[currentUser.role] || 0) >= (ROLE_RANK[minRole] || 99);
@@ -888,9 +1054,13 @@
             setNavVisible('nav-broadcast', hasRole('operator'));
             setNavVisible('nav-database', hasRole('operator'));
             setNavVisible('nav-history', hasRole('viewer'));
+            setNavVisible('nav-users', hasRole('superadmin'));
+            setNavVisible('nav-audit', hasRole('superadmin'));
             setNavVisible('mnav-broadcast', hasRole('operator'));
             setNavVisible('mnav-database', hasRole('operator'));
             setNavVisible('mnav-history', hasRole('viewer'));
+            setNavVisible('mnav-users', hasRole('superadmin'));
+            setNavVisible('mnav-audit', hasRole('superadmin'));
 
             // Database view: sign-in prompt vs. records.
             const canDb = hasRole('operator');
@@ -1097,6 +1267,12 @@
             }
             if (tabId === 'database' && hasRole('operator')) {
                 renderDatabaseTable();
+            }
+            if (tabId === 'users') {
+                renderUsers();
+            }
+            if (tabId === 'audit') {
+                renderAuditLog();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1486,8 +1662,322 @@
             }
         }
 
+        // ============ SUPERADMIN: STAFF ACCOUNTS & AUDIT ============
+        let usersCache = [];
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(value) {
+            return String(value == null ? '' : value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        function roleBadge(role) {
+            const styles = {
+                superadmin: 'bg-indigo-500/10 text-indigo-300 border-indigo-500/25',
+                operator: 'bg-blue-500/10 text-blue-300 border-blue-500/25',
+                viewer: 'bg-slate-500/10 text-slate-300 border-slate-500/25'
+            };
+            return `<span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border ${styles[role] || styles.viewer}">${escapeHtml(role)}</span>`;
+        }
+
+        function actionBadge(action) {
+            const a = (action || '').toLowerCase();
+            let cls = 'bg-slate-500/10 text-slate-300 border-slate-500/25';
+            if (a.includes('fail') || a.includes('delete')) {
+                cls = 'bg-red-500/10 text-red-300 border-red-500/25';
+            } else if (a.includes('broadcast')) {
+                cls = 'bg-amber-500/10 text-amber-300 border-amber-500/25';
+            } else if (a.includes('login_success') || a.includes('created')) {
+                cls = 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25';
+            } else if (a.includes('password') || a.includes('updated')) {
+                cls = 'bg-blue-500/10 text-blue-300 border-blue-500/25';
+            }
+            return `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md border ${cls}">${escapeHtml(action)}</span>`;
+        }
+
+        async function renderUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500 italic">Loading staff accounts…</td></tr>`;
+
+            try {
+                const res = await fetch('/api/users', { credentials: 'same-origin' });
+                if (res.status === 401 || res.status === 403) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-red-400 italic">Superadmin access required.</td></tr>`;
+                    return;
+                }
+                const data = await res.json();
+                usersCache = data.users || [];
+
+                if (usersCache.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500 italic">No staff accounts yet.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = usersCache.map(function (u) {
+                    const isSelf = currentUser && currentUser.id === u.id;
+                    const status = u.is_active
+                        ? '<span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border bg-emerald-500/10 text-emerald-300 border-emerald-500/25">Active</span>'
+                        : '<span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border bg-red-500/10 text-red-300 border-red-500/25">Inactive</span>';
+                    const mustChange = u.must_change_password
+                        ? '<span class="ml-1 text-amber-400" title="Must change password on next login">●</span>'
+                        : '';
+                    const lastLogin = u.last_login_at
+                        ? `<span class="text-emerald-400">${formatTimestamp(u.last_login_at)}</span>`
+                        : '<span class="text-slate-500 italic">Never</span>';
+                    return `
+                        <tr>
+                            <td class="p-3.5">
+                                <div class="font-semibold text-white">${escapeHtml(u.display_name || u.username)}${isSelf ? ' <span class="text-[10px] font-bold text-blue-400">(you)</span>' : ''}</div>
+                                <div class="text-xs text-slate-500 font-mono">@${escapeHtml(u.username)}</div>
+                            </td>
+                            <td class="p-3.5">${roleBadge(u.role)}</td>
+                            <td class="p-3.5 whitespace-nowrap">${status}${mustChange}</td>
+                            <td class="p-3.5 text-xs font-mono whitespace-nowrap">${lastLogin}</td>
+                            <td class="p-3.5 text-right whitespace-nowrap">
+                                <button onclick="openUserModal(${u.id})" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg transition border border-cardborder">Edit</button>
+                                <button onclick="resetUserPassword(${u.id})" class="text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 px-3 py-1.5 rounded-lg transition border border-amber-500/20">Reset</button>
+                                <button onclick="toggleUserActive(${u.id}, ${u.is_active ? 1 : 0})" class="text-xs font-semibold ${u.is_active ? 'bg-slate-800 hover:bg-slate-700 text-slate-300' : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300'} px-3 py-1.5 rounded-lg transition border border-cardborder" ${isSelf ? 'disabled title="You cannot deactivate yourself"' : ''}>${u.is_active ? 'Disable' : 'Enable'}</button>
+                                ${isSelf ? '' : `<button onclick="deleteUser(${u.id}, '${escapeAttr(u.username)}')" class="text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-300 px-3 py-1.5 rounded-lg transition border border-red-500/20">Delete</button>`}
+                            </td>
+                        </tr>`;
+                }).join('');
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-red-400 italic">Could not load staff accounts.</td></tr>`;
+            }
+        }
+
+        function openUserModal(userId) {
+            const modal = document.getElementById('userModal');
+            const err = document.getElementById('userModalError');
+            const title = document.getElementById('userModalTitle');
+            const submit = document.getElementById('userModalSubmit');
+            const idInput = document.getElementById('userId');
+            const usernameInput = document.getElementById('userUsername');
+            const displayInput = document.getElementById('userDisplayName');
+            const roleInput = document.getElementById('userRole');
+            const activeRow = document.getElementById('userActiveRow');
+            const activeInput = document.getElementById('userActive');
+            const passInput = document.getElementById('userPassword');
+            const passHint = document.getElementById('userPasswordHint');
+
+            err.classList.add('hidden');
+            document.getElementById('userForm').reset();
+            idInput.value = '';
+
+            if (userId) {
+                const u = usersCache.find(function (x) { return x.id === userId; });
+                if (!u) return;
+                const isSelf = currentUser && currentUser.id === u.id;
+                idInput.value = u.id;
+                usernameInput.value = u.username;
+                usernameInput.disabled = true;
+                displayInput.value = u.display_name || '';
+                roleInput.value = u.role;
+                roleInput.disabled = !!isSelf;
+                activeRow.classList.remove('hidden');
+                activeInput.checked = !!u.is_active;
+                activeInput.disabled = !!isSelf;
+                passInput.value = '';
+                passInput.required = false;
+                passInput.placeholder = 'Leave blank to keep current password';
+                passHint.textContent = isSelf ? 'Leave blank to keep your current password.' : 'Leave blank to keep the current password.';
+                title.textContent = 'Edit Staff Account';
+                submit.textContent = 'Save Changes';
+            } else {
+                usernameInput.disabled = false;
+                roleInput.disabled = false;
+                activeRow.classList.add('hidden');
+                activeInput.checked = true;
+                activeInput.disabled = false;
+                passInput.value = '';
+                passInput.required = true;
+                passInput.placeholder = 'At least 8 characters';
+                passHint.textContent = 'Required for new accounts.';
+                title.textContent = 'Add Staff Account';
+                submit.textContent = 'Create Account';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(function () {
+                (userId ? displayInput : usernameInput).focus();
+            }, 50);
+        }
+
+        function closeUserModal() {
+            const modal = document.getElementById('userModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function resetUserPassword(userId) {
+            openUserModal(userId);
+            const passInput = document.getElementById('userPassword');
+            passInput.required = true;
+            passInput.placeholder = 'New password (min 8 characters)';
+            passInput.focus();
+        }
+
+        async function submitUser(e) {
+            e.preventDefault();
+            const id = document.getElementById('userId').value;
+            const username = document.getElementById('userUsername').value.trim();
+            const displayName = document.getElementById('userDisplayName').value.trim();
+            const role = document.getElementById('userRole').value;
+            const isActive = document.getElementById('userActive').checked ? 1 : 0;
+            const password = document.getElementById('userPassword').value;
+            const errEl = document.getElementById('userModalError');
+            const btn = document.getElementById('userModalSubmit');
+
+            errEl.classList.add('hidden');
+            if (password && password.length < 8) {
+                errEl.textContent = 'Password must be at least 8 characters.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (!id && password.length < 8) {
+                errEl.textContent = 'A password of at least 8 characters is required.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            const original = btn.textContent;
+            btn.textContent = 'Saving…';
+
+            try {
+                let res;
+                if (id) {
+                    const payload = { display_name: displayName };
+                    const isSelf = currentUser && String(currentUser.id) === String(id);
+                    if (!isSelf) {
+                        payload.role = role;
+                        payload.is_active = isActive;
+                    }
+                    if (password) payload.password = password;
+                    res = await fetch('/api/users/' + id, {
+                        method: 'PATCH',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                } else {
+                    res = await fetch('/api/users', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            username: username,
+                            display_name: displayName || username,
+                            role: role,
+                            password: password
+                        })
+                    });
+                }
+
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    errEl.textContent = (data && data.message) || 'Could not save the account.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                closeUserModal();
+                await renderUsers();
+                if (id && currentUser && String(currentUser.id) === String(id)) {
+                    await refreshAuth();
+                }
+            } catch (err) {
+                errEl.textContent = 'Cannot reach the server.';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = original;
+            }
+        }
+
+        async function toggleUserActive(id, active) {
+            try {
+                const res = await fetch('/api/users/' + id, {
+                    method: 'PATCH',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ is_active: active ? 0 : 1 })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert((data && data.message) || 'Could not update the account.');
+                    return;
+                }
+                await renderUsers();
+            } catch (err) {
+                alert('Cannot reach the server.');
+            }
+        }
+
+        async function deleteUser(id, username) {
+            if (!confirm('Delete staff account "' + username + '"? This cannot be undone.')) return;
+            try {
+                const res = await fetch('/api/users/' + id, {
+                    method: 'DELETE',
+                    credentials: 'same-origin'
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert((data && data.message) || 'Could not delete the account.');
+                    return;
+                }
+                await renderUsers();
+            } catch (err) {
+                alert('Cannot reach the server.');
+            }
+        }
+
+        async function renderAuditLog() {
+            const tbody = document.getElementById('auditTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500 italic">Loading audit trail…</td></tr>`;
+
+            try {
+                const res = await fetch('/api/audit-log?limit=200', { credentials: 'same-origin' });
+                if (res.status === 401 || res.status === 403) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-red-400 italic">Superadmin access required.</td></tr>`;
+                    return;
+                }
+                const data = await res.json();
+                const entries = data.entries || [];
+                if (entries.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-500 italic">No audit entries yet.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = entries.map(function (en) {
+                    return `
+                        <tr>
+                            <td class="p-3.5 font-mono text-xs text-emerald-400 whitespace-nowrap">${formatTimestamp(en.created_at)}</td>
+                            <td class="p-3.5 text-xs font-semibold text-white">${escapeHtml(en.username || 'system')}</td>
+                            <td class="p-3.5">${actionBadge(en.action)}</td>
+                            <td class="p-3.5 text-slate-300 max-w-xs truncate" title="${escapeHtml(en.details || '')}">${escapeHtml(en.details || '—')}</td>
+                            <td class="p-3.5 font-mono text-xs text-slate-500">${escapeHtml(en.ip || '—')}</td>
+                        </tr>`;
+                }).join('');
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-red-400 italic">Could not load the audit trail.</td></tr>`;
+            }
+        }
+
         document.getElementById('loginForm').addEventListener('submit', submitLogin);
         document.getElementById('changePasswordForm').addEventListener('submit', submitChangePassword);
+        document.getElementById('userForm').addEventListener('submit', submitUser);
 
         window.onload = async function () {
             await refreshAuth();

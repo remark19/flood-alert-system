@@ -47,7 +47,7 @@ cloudflared --version
 
 That opens two windows:
 
-1. **HydroGuard server** — `NODE_ENV=production`, secure cookies, `0.0.0.0:3000`
+1. **HydroGuard server** — `NODE_ENV=production`, secure cookies, port 3000 on all interfaces
 2. **Cloudflare quick tunnel** — prints a URL like `https://random-words.trycloudflare.com`
 
 Keep both windows open. Copy the `https://…trycloudflare.com` URL and share it. The URL changes whenever the tunnel restarts.
@@ -71,6 +71,8 @@ npm run bridge                  # terminal 3, only if the Arduino is connected
 - Sensor ingest works (run `npm run bridge`; the bridge posts to `http://localhost:3000/api/water-level` with the device key)
 
 Do **not** test Broadcast with real recipients — it sends actual SMS/email.
+
+> Production mode uses `Secure` cookies, so staff sign-in only persists over the **HTTPS tunnel URL**. `http://localhost:3000` still loads the public pages, but use the tunnel URL for logging in.
 
 ### 5. Make it permanent (optional, requires a domain in Cloudflare)
 

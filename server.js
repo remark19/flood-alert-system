@@ -22,7 +22,9 @@ const {
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const HOST = process.env.HOST || '0.0.0.0';
+// Optional bind address. Leave unset to listen on all interfaces (IPv4 + IPv6),
+// which keeps both http://localhost and http://127.0.0.1 working.
+const HOST = process.env.HOST || null;
 const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : __dirname;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 
@@ -457,9 +459,11 @@ app.use((err, req, res, next) => {
 // --- Start after the database schema is ready ------------------------------
 initDb()
     .then(() => {
-        app.listen(PORT, HOST, () => {
-            console.log(`Server running at http://${HOST}:${PORT}`);
-        });
+        const onListen = () => {
+            console.log(`Server running at http://localhost:${PORT} (bind: ${HOST || 'all interfaces'})`);
+        };
+        if (HOST) app.listen(PORT, HOST, onListen);
+        else app.listen(PORT, onListen);
     })
     .catch((err) => {
         console.error('Failed to initialize database:', err);

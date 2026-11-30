@@ -7,7 +7,6 @@ Set-Location $root
 $env:NODE_ENV = "production"
 $env:COOKIE_SECURE = "true"
 if (-not $env:PORT) { $env:PORT = "3000" }
-if (-not $env:HOST) { $env:HOST = "0.0.0.0" }
 
-Write-Host "Starting HydroGuard on http://$($env:HOST):$($env:PORT) (production mode)" -ForegroundColor Cyan
+Write-Host "Starting HydroGuard on port $($env:PORT) (production mode)" -ForegroundColor Cyan
 node server.js

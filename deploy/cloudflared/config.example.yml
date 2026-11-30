@@ -1,0 +1,11 @@
+# Copy to config.yml after you add a domain to your Cloudflare account.
+# Get the tunnel UUID from: cloudflared tunnel create hydroguard
+
+tunnel: REPLACE_WITH_TUNNEL_UUID
+# Full path to the JSON credentials file created by `cloudflared tunnel create`.
+credentials-file: C:\Users\Mark\.cloudflared\REPLACE_WITH_TUNNEL_UUID.json
+
+ingress:
+  - hostname: flood.yourdomain.com
+    service: http://localhost:3000
+  - service: http_status:404

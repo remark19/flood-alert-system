@@ -5,7 +5,10 @@ const session = require('express-session');
 const SQLiteStore = require('connect-sqlite3')(session);
 const bodyParser = require('body-parser');
 const path = require('path');
+const fs = require('fs');
 const crypto = require('crypto');
+const rateLimitModule = require('express-rate-limit');
+const rateLimit = rateLimitModule.rateLimit || rateLimitModule.default || rateLimitModule;
 
 const { db, initDb } = require('./db');
 const {
@@ -19,16 +22,58 @@ const {
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
+const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : __dirname;
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+if (process.env.DATA_DIR) fs.mkdirSync(DATA_DIR, { recursive: true });
+
+// Fail fast in production instead of silently using an insecure session secret.
+if (IS_PRODUCTION) {
+    if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
+        console.error('Production requires SESSION_SECRET of at least 32 characters in .env');
+        process.exit(1);
+    }
+    if (process.env.COOKIE_SECURE !== 'true') {
+        console.error('Production requires COOKIE_SECURE=true in .env (the site is served over HTTPS)');
+        process.exit(1);
+    }
+}
 
 const BREVO_API_KEY = process.env.BREVO_API_KEY;
+
+// The app runs behind Cloudflare Tunnel: Express must trust the proxy hop so
+// req.ip is the visitor's real IP (used by rate limiting) and secure cookies work.
+app.set('trust proxy', 1);
+
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Content-Security-Policy', [
+        "default-src 'self'",
+        "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com",
+        "img-src 'self' data: https:",
+        "connect-src 'self'",
+        "frame-ancestors 'none'"
+    ].join('; '));
+    next();
+});
 
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// --- Liveness probe for Cloudflare Tunnel / process monitoring -------------
+app.get('/health', (req, res) => {
+    res.status(200).json({ success: true, status: 'ok', uptime_seconds: Math.floor(process.uptime()) });
+});
+
 // --- Sessions --------------------------------------------------------------
 app.use(session({
-    store: new SQLiteStore({ db: 'sessions.sqlite', dir: __dirname }),
+    store: new SQLiteStore({ db: 'sessions.sqlite', dir: DATA_DIR }),
     name: SESSION_COOKIE,
     secret: process.env.SESSION_SECRET || 'insecure-dev-secret-change-me',
     resave: false,
@@ -53,7 +98,10 @@ app.use((req, res, next) => {
             } catch (err) {
                 return res.status(403).json({ success: false, message: 'Blocked cross-origin request.' });
             }
-            if (sourceHost !== req.get('host')) {
+            // Behind Cloudflare Tunnel the public hostname arrives in X-Forwarded-Host.
+            const forwardedHost = req.get('x-forwarded-host');
+            const expectedHost = (forwardedHost || req.get('host') || '').split(',')[0].trim();
+            if (sourceHost !== expectedHost) {
                 return res.status(403).json({ success: false, message: 'Blocked cross-origin request.' });
             }
         }
@@ -75,7 +123,7 @@ app.use((req, res, next) => {
     if (!req.user || !req.user.must_change_password) return next();
     if (PASSWORD_CHANGE_ALLOWLIST.has(req.path)) return next();
     // Public, non-privileged endpoints remain usable while the flag is set.
-    if (req.path === '/api/water-level' || req.path === '/api/register' || req.path === '/api/subscriber-count') {
+    if (['/api/water-level', '/api/register', '/api/subscriber-count', '/health'].includes(req.path)) {
         return next();
     }
     return res.status(403).json({
@@ -110,7 +158,15 @@ function requireDeviceKey(req, res, next) {
 }
 
 // --- Resident registration (public) ----------------------------------------
-app.post('/api/register', (req, res) => {
+const registerLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, message: 'Too many registrations from this IP. Please try again later.' }
+});
+
+app.post('/api/register', registerLimiter, (req, res) => {
     const { email, barangay, mobile } = req.body;
     const cleanMobile = mobile ? mobile.trim() : '';
     const cleanEmail = (email && email.trim()) ? email.trim() : `sms-${cleanMobile}@no-email.local`;
@@ -401,8 +457,8 @@ app.use((err, req, res, next) => {
 // --- Start after the database schema is ready ------------------------------
 initDb()
     .then(() => {
-        app.listen(PORT, () => {
-            console.log(`Server running at http://localhost:${PORT}`);
+        app.listen(PORT, HOST, () => {
+            console.log(`Server running at http://${HOST}:${PORT}`);
         });
     })
     .catch((err) => {

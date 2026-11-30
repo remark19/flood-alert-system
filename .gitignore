@@ -11,3 +11,7 @@ cookies.txt
 op.txt
 view.txt
 body-*.json
+
+# Local Cloudflare Tunnel configuration (machine-specific)
+deploy/cloudflared/config.yml
+deploy/cloudflared/*.json

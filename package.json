@@ -1,5 +1,18 @@
 {
+  "name": "hydroguard-flood-alert",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HydroGuard community flood alert and evacuation system",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "bridge": "node arduino-bridge.js",
+    "check": "node --check server.js && node --check auth.js && node --check db.js && node --check arduino-bridge.js"
+  },
   "dependencies": {
+    "@serialport/parser-readline": "^13.0.0",
     "bcryptjs": "^3.0.3",
     "body-parser": "^2.4.0",
     "connect-sqlite3": "^0.9.18",
@@ -10,6 +23,12 @@
     "express-session": "^1.19.0",
     "nodemailer": "^10.2.1",
     "resend": "^6.34.1",
+    "serialport": "^13.0.0",
     "sqlite3": "^6.0.1"
+  },
+  "overrides": {
+    "sqlite3": "^6.0.1",
+    "tar": "^7.5.21",
+    "@tootallnate/once": "^2.0.1"
   }
 }

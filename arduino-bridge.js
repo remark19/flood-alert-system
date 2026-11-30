@@ -3,9 +3,9 @@ require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 const { SerialPort } = require('serialport');
 const { ReadlineParser } = require('@serialport/parser-readline');
 
-const PORT_NAME = 'COM10';
+const PORT_NAME = process.env.SERIAL_PORT || 'COM10';
 const BAUD_RATE = parseInt(process.argv[2], 10) || 9600;
-const SERVER_URL = `http://localhost:${process.env.PORT || 3000}/api/water-level`;
+const SERVER_URL = process.env.SERVER_URL || `http://localhost:${process.env.PORT || 3000}/api/water-level`;
 const DEVICE_API_KEY = process.env.DEVICE_API_KEY || '';
 
 if (!DEVICE_API_KEY) {
@@ -33,7 +33,7 @@ port.on('open', () => {
 
     setTimeout(() => {
         if (!receivedAnyData) {
-            console.warn('⚠️ No serial data received from COM10 after 5s.');
+            console.warn(`⚠️ No serial data received from ${PORT_NAME} after 5s.`);
             console.warn('   Check: (1) Correct baud rate (9600 vs 115200), (2) USB cable/wiring, (3) Sketch uploaded & Serial Monitor closed.');
         }
     }, 5000);

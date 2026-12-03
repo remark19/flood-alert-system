@@ -20,7 +20,7 @@ Staff accounts: `admin` (superadmin), `op1` (operator), `view1` (viewer). Passwo
 SMS is sent through [Textbee](https://textbee.dev), a free gateway that uses an Android phone as the sender. Brevo is used for **email only** — the two paths are independent.
 
 1. Create a free account at <https://app.textbee.dev/register> (no credit card).
-2. Install the Textbee Android app on a phone with an active SIM and keep it online, charging, and connected to Wi-Fi or mobile data.
+2. Install the Textbee Android app on a phone with an active **Philippine SIM** (Globe, Smart, DITO, or TNT) and keep it online, charging, and connected to Wi-Fi or mobile data. Use the PH SIM as Android's default SMS SIM.
 3. Register that phone as a device in the Textbee dashboard.
 4. Create an API key and add it to `.env`:
 
@@ -35,6 +35,8 @@ SMS is sent through [Textbee](https://textbee.dev), a free gateway that uses an 
 Test with a single controlled number before broadcasting to residents. The adapter (`sms.js`) normalizes Philippine numbers automatically: `09xxxxxxxxx`, `639xxxxxxxxx`, and `+639xxxxxxxxx` all become `+639xxxxxxxxx`.
 
 > The gateway phone must stay reachable. If it is offline, Textbee queues messages until it reconnects. A `200` from Textbee means the message was queued, not delivered.
+>
+> Use a **PH SIM for PH recipients**. A foreign SIM (for example a US Verizon line) can report `sent` while the carrier silently drops the international message. The SIM also needs load or an unli-text promo: Textbee's free 300/month covers API use, not the carrier's per-SMS charge.
 
 ---
 

@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node server.js",
     "bridge": "node arduino-bridge.js",
-    "check": "node --check server.js && node --check auth.js && node --check db.js && node --check arduino-bridge.js"
+    "check": "node --check server.js && node --check auth.js && node --check db.js && node --check sms.js && node --check arduino-bridge.js"
   },
   "dependencies": {
     "@serialport/parser-readline": "^13.0.0",

@@ -19,6 +19,7 @@ const {
     authRouter,
     adminRouter
 } = require('./auth');
+const { sendSms } = require('./sms');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -233,39 +234,20 @@ function sendEmergencyBroadcast(severity, message) {
             const emailPromises = rows.map(async (sub) => {
                 let sentOk = false;
 
-                // 1. PRIORITY: Send SMS to Mobile Number first (via Brevo Transactional SMS API)
+                // 1. PRIORITY: Send SMS to Mobile Number first (via the Textbee gateway)
                 if (sub.mobile && sub.mobile.trim()) {
-                    let formattedMobile = sub.mobile.trim().replace(/[\s-]/g, '');
-                    if (formattedMobile.startsWith('09')) {
-                        formattedMobile = '+63' + formattedMobile.slice(1);
-                    } else if (!formattedMobile.startsWith('+')) {
-                        formattedMobile = '+' + formattedMobile;
-                    }
+                    const sms = await sendSms(
+                        sub.mobile,
+                        `[${safeSeverity}] HydroGuard Flood Alert (${sub.barangay}): ${message}`
+                    );
 
-                    try {
-                        const smsRes = await fetch('https://api.brevo.com/v3/transactionalSMS/sms', {
-                            method: 'POST',
-                            headers: {
-                                'accept': 'application/json',
-                                'api-key': BREVO_API_KEY,
-                                'content-type': 'application/json'
-                            },
-                            body: JSON.stringify({
-                                sender: 'HydroGuard',
-                                recipient: formattedMobile,
-                                content: `[${safeSeverity}] HydroGuard Flood Alert (${sub.barangay}): ${message}`
-                            })
-                        });
-
-                        if (smsRes.ok) {
-                            console.log(`[SMS SENT] To ${formattedMobile}: [${safeSeverity}] ${message}`);
-                            sentOk = true;
-                        } else {
-                            const smsErr = await smsRes.json();
-                            console.error(`[SMS FAILED] ${formattedMobile}:`, smsErr.message || smsErr);
-                        }
-                    } catch (smsCatchErr) {
-                        console.error(`[SMS ERROR] ${formattedMobile}:`, smsCatchErr.message);
+                    if (sms.ok) {
+                        console.log(`[SMS SENT] To ${sms.to}: [${safeSeverity}] ${message}`);
+                        sentOk = true;
+                    } else if (sms.skipped) {
+                        console.warn(`[SMS SKIPPED] ${sms.error}`);
+                    } else {
+                        console.error(`[SMS FAILED] ${sms.to || sub.mobile}:`, sms.error);
                     }
                 }
 
@@ -325,7 +307,7 @@ function sendEmergencyBroadcast(severity, message) {
 
             resolve({
                 success: true,
-                message: `Successfully broadcasted alerts to ${sentCount} recipient(s) via Email & SMS log!`,
+                message: `Successfully broadcasted alerts to ${sentCount} recipient(s) via SMS/email.`,
                 sentCount,
                 totalRecipients: rows.length
             });

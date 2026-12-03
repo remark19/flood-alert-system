@@ -1,6 +1,6 @@
 # HydroGuard — flood alert & evacuation system
 
-Express + SQLite dashboard for DRRMO staff and resident pre-registration. Sensor readings come from an Arduino on the local PC via `COM10`; emergency alerts are sent through Brevo (SMS + email).
+Express + SQLite dashboard for DRRMO staff and resident pre-registration. Sensor readings come from an Arduino on the local PC via `COM10`; emergency alerts are sent by SMS through **Textbee** and by email through **Brevo**.
 
 ## Quick start (local)
 
@@ -12,6 +12,29 @@ npm start
 Open `http://localhost:3000`. For the Arduino reader, run `npm run bridge` in a second terminal (or `npm run bridge -- 115200` for ESP32 boards).
 
 Staff accounts: `admin` (superadmin), `op1` (operator), `view1` (viewer). Passwords are intentionally not documented here — rotate the demo accounts before exposing the site publicly.
+
+---
+
+## SMS setup (Textbee)
+
+SMS is sent through [Textbee](https://textbee.dev), a free gateway that uses an Android phone as the sender. Brevo is used for **email only** — the two paths are independent.
+
+1. Create a free account at <https://app.textbee.dev/register> (no credit card).
+2. Install the Textbee Android app on a phone with an active SIM and keep it online, charging, and connected to Wi-Fi or mobile data.
+3. Register that phone as a device in the Textbee dashboard.
+4. Create an API key and add it to `.env`:
+
+   ```env
+   TEXTBEE_API_KEY=your-textbee-api-key
+   # Optional: choose a specific device; blank uses the default phone
+   TEXTBEE_DEVICE_ID=
+   ```
+
+5. Restart the server. The free plan allows **300 SMS/month and 50/day**, which is per recipient — a broadcast to 60 residents will stop at the daily cap.
+
+Test with a single controlled number before broadcasting to residents. The adapter (`sms.js`) normalizes Philippine numbers automatically: `09xxxxxxxxx`, `639xxxxxxxxx`, and `+639xxxxxxxxx` all become `+639xxxxxxxxx`.
+
+> The gateway phone must stay reachable. If it is offline, Textbee queues messages until it reconnects. A `200` from Textbee means the message was queued, not delivered.
 
 ---
 
@@ -34,7 +57,8 @@ cloudflared --version
 
 - `SESSION_SECRET` — at least 32 random characters (yours is already set)
 - `DEVICE_API_KEY` — used by the Arduino bridge
-- `BREVO_API_KEY`, `BREVO_SMTP_USER`, `BREVO_SMTP_PASS` — for alerts
+- `BREVO_API_KEY`, `BREVO_SMTP_USER`, `BREVO_SMTP_PASS` — for email alerts
+- `TEXTBEE_API_KEY` — for SMS alerts (see [SMS setup](#sms-setup-textbee) below)
 - `ADMIN_PASSWORD` — only used when the users table is empty; the existing admin keeps its current password
 
 `COOKIE_SECURE=false` in `.env` is fine for local HTTP. The production start script overrides it to `true` for the HTTPS tunnel.
@@ -121,6 +145,7 @@ Start the server task first; add a 30-second delay to the tunnel task.
 | `server.js` | Express app, routes, session and security middleware |
 | `auth.js` | Login, roles, user management, audit log |
 | `db.js` | SQLite schema and migrations (`DATA_DIR` override supported) |
+| `sms.js` | Textbee SMS adapter (isolated from Brevo email) |
 | `arduino-bridge.js` | Reads `COM10` and posts readings to `/api/water-level` |
 | `public/index.html` | Dashboard UI |
 | `deploy/` | Cloudflare Tunnel start scripts and config template |

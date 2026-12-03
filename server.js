@@ -408,7 +408,7 @@ app.post('/api/water-level', requireDeviceKey, (req, res) => {
                             ? `[AUTO-ALERT] Arduino Sensor (COM10) detected DANGER water level (${dist} cm)! Prepare for immediate evacuation!`
                             : `[AUTO-ALERT] Arduino Sensor (COM10) detected WARNING water level (${dist} cm). Please stay alert and monitor updates.`;
 
-                    console.log(`[AUTO-BROADCAST] Triggering ${finalStatus} email alert at ${dist} cm...`);
+                    console.log(`[AUTO-BROADCAST] Triggering ${finalStatus} alert at ${dist} cm...`);
                     sendEmergencyBroadcast(finalStatus, autoMessage)
                         .then((result) => console.log(`[AUTO-BROADCAST] ${result.message}`))
                         .catch((broadcastErr) => console.error('[AUTO-BROADCAST] Error:', broadcastErr))

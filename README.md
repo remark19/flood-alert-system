@@ -37,6 +37,8 @@ Test with a single controlled number before broadcasting to residents. The adapt
 > The gateway phone must stay reachable. If it is offline, Textbee queues messages until it reconnects. A `200` from Textbee means the message was queued, not delivered.
 >
 > Use a **PH SIM for PH recipients**. A foreign SIM (for example a US Verizon line) can report `sent` while the carrier silently drops the international message. The SIM also needs load or an unli-text promo: Textbee's free 300/month covers API use, not the carrier's per-SMS charge.
+>
+> The sensor auto-alert re-sends every 5 minutes while the level stays `WARNING`/`DANGER`/`CRITICAL` (see `AUTO_ALERT_COOLDOWN_MS` in `server.js`). With Textbee's 50/day cap, a long event can exhaust SMS quickly; email fallback continues for subscribers who have an address.
 
 ---
 

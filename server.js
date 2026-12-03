@@ -163,13 +163,20 @@ function requireDeviceKey(req, res, next) {
 // --- Resident registration (public) ----------------------------------------
 const registerLimiter = rateLimit({
     windowMs: 60 * 60 * 1000,
-    max: 10,
+    max: 30,
     standardHeaders: true,
     legacyHeaders: false,
     message: { success: false, message: 'Too many registrations from this IP. Please try again later.' }
 });
 
-app.post('/api/register', registerLimiter, (req, res) => {
+// Signed-in staff often pre-register residents in bulk from one IP (for example
+// during a barangay registration drive), so only anonymous visitors are limited.
+function registrationLimiter(req, res, next) {
+    if (req.user) return next();
+    return registerLimiter(req, res, next);
+}
+
+app.post('/api/register', registrationLimiter, (req, res) => {
     const { email, barangay, mobile } = req.body;
     const cleanMobile = mobile ? mobile.trim() : '';
     const cleanEmail = (email && email.trim()) ? email.trim() : `sms-${cleanMobile}@no-email.local`;

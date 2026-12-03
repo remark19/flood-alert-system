@@ -137,7 +137,7 @@ Start the server task first; add a 30-second delay to the tunnel task.
 
 - Production refuses to start without a 32+ character `SESSION_SECRET` and `COOKIE_SECURE=true`.
 - Express trusts one proxy hop, so rate limiting sees the real visitor IP from Cloudflare.
-- Login and registration are rate-limited; cross-origin state-changing requests are rejected.
+- Login is rate-limited. Anonymous registration is capped at **30/hour per IP**; signed-in staff are exempt so they can pre-register residents in bulk. Cross-origin state-changing requests are rejected.
 - Security headers are set on every response.
 - `.env`, `*.sqlite`, logs, and tunnel credentials are ignored by git — never commit them.
 - `npm audit --omit=dev` reports **0 vulnerabilities**.
